@@ -35,6 +35,25 @@ sus logos como imágenes, dentro de la misma lista, separados por la línea vert
 - En celular el título NIVAI se reduce pero sigue siendo el protagonista, y Doorbi/Aural
   se acomodan sin amontonarse ni salirse de la pantalla.
 - Sin scroll horizontal en ningún tamaño.
+## Repositorio oficial y producción
+
+- El repositorio oficial es https://github.com/Nivai-co/nivai-web. Comprueba `git remote -v` y `git status -sb` antes de trabajar. El nombre de la carpeta local puede seguir siendo `nivai_front`. El repositorio de lechamp007 y el fork personal no publican la web.
+- La página pública es https://nivai.com.co/. Cloudflare redirige `www.nivai.com.co` al dominio raíz con un 301 que conserva la ruta y los parámetros. Google Search Console se verificó por DNS. Conserva el TXT de verificación.
+- El sitio es estático. La portada, las cuatro secciones y los metadatos SEO están en `nivai-inicio/index.html`. El sitemap solo incluye la URL canónica porque las secciones son anclas del mismo documento.
+
+### Cómo publicar
+
+1. Trabaja en una rama actualizada desde `origin/main`. Revisa el diff y prueba la web antes de integrar cambios. Publicar en producción requiere autorización del usuario.
+2. Un push a `main` que cambie `nivai-inicio/**` o `.github/workflows/publicar-nivai.yml` activa el flujo **Publicar NIVAI**. Para repetir un despliegue autorizado, usa GitHub → Actions → Publicar NIVAI → Run workflow → main.
+3. GitHub Actions prepara una carpeta temporal `sitio/` y la publica en el Worker `nivai` de Cloudflare mediante Wrangler. No se requiere una integración directa de Cloudflare con GitHub ni una compilación local.
+4. Solo se publican archivos de `nivai-inicio/`. El flujo copia `robots.txt`, `sitemap.xml`, `index.html` y los archivos admitidos de `assets/`, `compartido/` y `secciones/`. Revisa la lista de extensiones del flujo si agregas formatos nuevos. Mantén excluidos `AGENTS.md`, `referencia-inicio.png`, archivos ocultos y todo lo externo a la carpeta.
+5. Comprueba el resultado en https://github.com/Nivai-co/nivai-web/actions y verifica la web pública. La ruta `/AGENTS.md` debe devolver 404. Que el archivo esté excluido de la web no lo hace privado en GitHub.
+6. Cambiar solo este documento también activa el flujo por su ruta. Para una actualización exclusivamente documental sin despliegue, usa `[skip ci]` en el mensaje del commit que llegue a `main`. No lo uses si hay cambios que deban publicarse.
+
+### Credenciales
+
+Los secretos de Actions son `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`. Nunca incluyas sus valores en archivos, mensajes ni registros. El token anual de la organización vence el **28 de diciembre de 2027**. Antes de esa fecha, con autorización, crea su reemplazo con `Workers Scripts: Edit` solo para la cuenta de NIVAI, actualiza el secreto, prueba el despliegue y después revoca el anterior. Actualiza aquí la fecha. Si vence, la última versión publicada permanece disponible pero fallarán las nuevas publicaciones.
+
 ## Tecnología
 - Solo HTML + CSS + JavaScript vanilla. Sin frameworks ni librerías.
 - Trabajar únicamente dentro de esta carpeta. Ignorar `package.json`, `vite.config.ts`,
@@ -57,6 +76,8 @@ sus logos como imágenes, dentro de la misma lista, separados por la línea vert
 
 ```
 index.html
+robots.txt
+sitemap.xml
 compartido/
   estilos-base.css           (variables, reset, tipografía y scroll)
   estilos-encabezado.css     (logo, menú fijo e indicador activo)
@@ -65,9 +86,14 @@ secciones/
   inicio/
     estilos-inicio.css
     referencia-inicio.png
+  nosotros/
+    estilos-nosotros.css
+  proyectos/
+    estilos-proyectos.css
   contacto/
     estilos-contacto.css
 assets/
+  favicon.svg
   logo-nivai.png
 ```
 
@@ -86,8 +112,6 @@ del encabezado tiene fondo transparente y se usa con `width`, `height` y
 - Cada CSS de sección solo estiliza dentro de su sección (`#inicio`, `.inicio__...`).
   Las variables globales viven solo en `compartido/estilos-base.css`.
 - Ramas: `inicio` para JP y `nosotros` para mi amigo. No trabajar directo en `main`.
-- El primer commit crea el `index.html` con las 4 secciones vacías y sus archivos CSS vacíos,
-  para que los dos partan de la misma base.
 ## Menú (comportamiento obligatorio)
 - Fijo arriba (`position: fixed`), siempre visible al hacer scroll.
 - Al tocar un enlace, la página se desplaza con animación suave hasta la sección
